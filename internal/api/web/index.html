@@ -44,6 +44,7 @@
       <nav class="tabs" aria-label="Workshop views" id="views">
         <button type="button" data-view="overview" aria-pressed="true">Overview</button>
         <button type="button" data-view="calibration" aria-pressed="false">Calibrations</button>
+        <button type="button" data-view="links" aria-pressed="false">Clock links</button>
         <button type="button" data-view="observations" aria-pressed="false">Observations</button>
         <button type="button" data-view="findings" aria-pressed="false">Inspection findings</button>
       </nav>
@@ -86,6 +87,22 @@
         <label for="source-id">Source</label>
         <select id="source-id"></select>
         <div id="calibration-info"></div>
+      </section>
+
+      <section id="links" data-panel hidden aria-labelledby="links-title">
+        <div class="section-head">
+          <h2 id="links-title">Camera clock links</h2>
+          <div class="export-links">
+            <a id="chains-export">Download marker groups CSV</a>
+            <a id="disputes-export">Download disputes CSV</a>
+          </div>
+        </div>
+        <p class="hint">A far-camera signal joins normal segmentation through the bridging near camera in two segments: the two shared overlap flashes map far frames onto near frames, then the near camera&rsquo;s two reference marks map near frames onto reference milliseconds. A far leave enters candidates only when its uncertainty interval is fully covered by each segment&rsquo;s own marker span. When the far camera also has direct marks that yield a disjoint interval, the affected relay leg is flagged <span class="dispute-badge dispute-badge-static">对时争议</span>.</p>
+        <div id="links-info"></div>
+        <div class="section-head">
+          <h3>Time-sync disputes</h3>
+        </div>
+        <div id="dispute-list"></div>
       </section>
 
       <section id="observations" data-panel hidden aria-labelledby="observations-title">

@@ -29,6 +29,12 @@ func Handler(store *journal.Store) http.Handler {
 	mux.HandleFunc("PUT /trials/{id}/marks", s.setMarks)
 	mux.HandleFunc("GET /trials/{id}/replay", s.replay)
 	mux.HandleFunc("GET /trials/{id}/splits.csv", s.splitsCSV)
+	mux.HandleFunc("GET /trials/{id}/chains", s.chains)
+	mux.HandleFunc("GET /trials/{id}/links", s.chains)
+	mux.HandleFunc("PUT /trials/{id}/chains", s.setChains)
+	mux.HandleFunc("GET /trials/{id}/chains.csv", s.chainsCSV)
+	mux.HandleFunc("GET /trials/{id}/disputes", s.disputes)
+	mux.HandleFunc("GET /trials/{id}/disputes.csv", s.disputesCSV)
 	s.mountWorkshop(mux)
 	return mux
 }
@@ -39,6 +45,8 @@ func (s server) help(w http.ResponseWriter, r *http.Request) {
 		"operations": []string{
 			"POST /trials", "GET /trials/{id}", "POST /trials/{id}/signals", "PUT /trials/{id}/marks",
 			"GET /trials/{id}/replay", "GET /trials/{id}/splits.csv",
+			"GET /trials/{id}/chains", "PUT /trials/{id}/chains", "GET /trials/{id}/chains.csv",
+			"GET /trials/{id}/disputes", "GET /trials/{id}/disputes.csv",
 		},
 	})
 }

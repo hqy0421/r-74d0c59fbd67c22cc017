@@ -17,6 +17,7 @@ type Brief struct {
 	Start         exchange.Pick            `json:"start"`
 	Sources       []clock.SourceAssessment `json:"sources"`
 	Lanes         []exchange.LaneMonitor   `json:"lanes"`
+	Chains        []clock.ChainView        `json:"chains"`
 	Capture       Capture                  `json:"capture"`
 	Inspection    domain.Inspection        `json:"inspection"`
 	FindingCounts FindingCounts            `json:"finding_counts"`
@@ -43,6 +44,7 @@ func BuildBrief(t domain.Trial, inspection domain.Inspection) (Brief, Review) {
 		Start:      replay.Start,
 		Sources:    clock.AssessSources(t, replay.Observations),
 		Lanes:      exchange.AssessLanes(t, replay),
+		Chains:     replay.Chains,
 		Inspection: inspection,
 	}
 	for _, finding := range inspection.Findings {

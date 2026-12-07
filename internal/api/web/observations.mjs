@@ -78,7 +78,14 @@ export class ObservationsView {
         this.details.focus();
       });
       inspect.setAttribute("aria-pressed", String(this.selected === signal.id));
-      return [inspect, signal.lane, signal.source, signal.kind, signal.raw, bounds(item.time), labelStatus(item.status)];
+      const signalCell = element("span", undefined, "signal-cell");
+      signalCell.append(inspect);
+      if (item.dispute) {
+        const flag = element("span", item.dispute.label || "对时争议", "dispute-badge dispute-badge-static");
+        flag.title = item.dispute.reason || "Time-sync dispute";
+        signalCell.append(flag);
+      }
+      return [signalCell, signal.lane, signal.source, signal.kind, signal.raw, bounds(item.time), labelStatus(item.status)];
     });
     this.result.replaceChildren(table(
       ["Signal", "Lane", "Source", "Event", "Original reading", "Reference", "Mapping"],
@@ -116,7 +123,7 @@ export class ObservationsView {
     }
     const {signal, time} = item;
     this.details.tabIndex = -1;
-    this.details.replaceChildren(
+    const children = [
       element("h3", `Signal ${signal.id}`),
       definitions([
         ["Original reading", signal.raw],
@@ -126,7 +133,54 @@ export class ObservationsView {
         ["Clock status", labelStatus(item.status)],
         ["Calibration marks", item.marks?.join(", ") || "—"],
       ]),
-    );
+    ];
+    if (item.conversion) {
+      const conv = item.conversion;
+      children.push(element("h4", "Two-segment clock conversion"));
+      const hopRows = (conv.hops ?? []).map(hop => [
+        hop.leg,
+        `${hop.from_source} → ${hop.to_source}`,
+        hop.mark_ids?.join(", ") || "—",
+        bounds(hop.input_native),
+        bounds(hop.output_native),
+        hop.covered ? "Covered" : `Not covered · ${labelStatus(hop.status)}`,
+      ]);
+      children.push(table(
+        ["Segment", "Route", "Marker IDs", "Input interval", "Output interval", "Coverage"],
+        hopRows, "Conversion segments", "No conversion segments.",
+      ));
+      if (conv.direct) {
+        const direct = conv.direct;
+        children.push(definitions([
+          ["Far direct check", labelStatus(direct.status)],
+          ["Far direct interval", bounds(direct.time)],
+          ["Far direct marks", direct.mark_ids?.join(", ") || "—"],
+          ["Intervals compatible", direct.status !== "mapped"
+            ? "Direct check unavailable"
+            : (direct.compatible ? "Yes" : "No · 对时争议")],
+        ]));
+      }
+    }
+    if (item.dispute) {
+      const d = item.dispute;
+      const box = element("div", undefined, "dispute-card detail-dispute");
+      const head = element("div", undefined, "dispute-head");
+      head.append(
+        element("span", d.label || "对时争议", "dispute-badge dispute-badge-static"),
+        element("strong", `${d.code} · ${d.signal}`),
+      );
+      box.append(head);
+      box.append(element("p", d.reason || "The two clock conversions yield incompatible times.", "dispute-reason"));
+      box.append(definitions([
+        ["Via-near chain interval", bounds(d.chain_time_ms)],
+        ["Far direct interval", bounds(d.direct_time_ms)],
+        ["Overlap flash marks (segment 1)", d.chain_mark_ids?.join(", ") || "—"],
+        ["Near reference marks (segment 2)", d.near_mark_ids?.join(", ") || "—"],
+        ["Far direct marks", d.direct_mark_ids?.join(", ") || "—"],
+      ]));
+      children.push(box);
+    }
+    this.details.replaceChildren(...children);
   }
 }
 

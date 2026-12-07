@@ -363,8 +363,112 @@ td button {
     min-width: 0;
   }
   tr,
-  .metric {
+  .metric,
+  .chain-card,
+  .dispute-card {
     break-inside: avoid;
   }
 }
+
+/* Camera clock links and time-sync disputes */
+.export-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.1rem;
+}
+.hint {
+  color: var(--muted);
+  max-width: 64rem;
+}
+.chain-card h3 {
+  margin: 0;
+}
+.chain-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .9rem;
+  margin-bottom: .5rem;
+}
+.chain-route {
+  color: var(--muted);
+  font-weight: 640;
+}
+.chain-card h4,
+.detail-dispute h4 {
+  margin: 1rem 0 .45rem;
+  font-size: .98rem;
+}
+.id-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+.id-chip {
+  background: #edf5f5;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  padding: .05rem .4rem;
+  font-size: .82rem;
+}
+.dispute-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: .12rem .62rem;
+  font-size: .8rem;
+  font-weight: 760;
+  letter-spacing: .02em;
+  background: #f7e3da;
+  color: #8b2f20;
+  border: 1px solid #d9a08e;
+  white-space: nowrap;
+}
+button.dispute-badge {
+  min-height: 1.7rem;
+  padding: .05rem .6rem;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+button.dispute-badge:hover:not(:disabled) {
+  background: #f2d2c4;
+  border-color: #b96a52;
+}
+.dispute-badge-static {
+  cursor: default;
+}
+.dispute-card {
+  border-color: #d9a08e;
+  background: #fdf7f4;
+}
+.dispute-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .8rem;
+  margin-bottom: .55rem;
+}
+.dispute-title {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.dispute-reason {
+  color: #6f3a2c;
+}
+.detail-dispute {
+  margin-top: .9rem;
+}
+.metric-alert {
+  border-color: #d9a08e;
+  background: #fdf7f4;
+}
+.metric-alert strong {
+  color: #8b2f20;
+}
+.signal-cell {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
 

@@ -14,11 +14,14 @@ type Pick struct {
 }
 
 type Boundary struct {
-	Lane   string        `json:"lane"`
-	Leg    int           `json:"leg"`
-	Window domain.Window `json:"window"`
-	Touch  Pick          `json:"touch"`
-	Leave  *Pick         `json:"leave,omitempty"`
+	Lane     string        `json:"lane"`
+	Leg      int           `json:"leg"`
+	Window   domain.Window `json:"window"`
+	Touch    Pick          `json:"touch"`
+	Leave    *Pick         `json:"leave,omitempty"`
+	Disputed bool          `json:"disputed,omitempty"`
+	Dispute  *Dispute      `json:"dispute,omitempty"`
+	Disputes []Dispute     `json:"disputes,omitempty"`
 }
 
 type Replay struct {
@@ -27,6 +30,10 @@ type Replay struct {
 	Observations []clock.Observation `json:"observations"`
 	Start        Pick                `json:"start"`
 	Boundaries   []Boundary          `json:"boundaries"`
+	Chains       []clock.ChainView   `json:"chains,omitempty"`
+	// Links is a read-only alias of Chains for callers that name the
+	// cross-camera conversion catalog "links".
+	Links []clock.ChainView `json:"links,omitempty"`
 }
 
 func Build(t domain.Trial) Replay {
@@ -62,6 +69,9 @@ func Build(t domain.Trial) Replay {
 			r.Boundaries = append(r.Boundaries, b)
 		}
 	}
+	r.Chains = mapper.ChainViews()
+	r.Links = r.Chains
+	attachDisputes(&r)
 	return r
 }
 

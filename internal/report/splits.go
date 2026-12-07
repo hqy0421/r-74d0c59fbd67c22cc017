@@ -17,10 +17,13 @@ type Measurement struct {
 }
 
 type Split struct {
-	Lane     string       `json:"lane"`
-	Leg      int          `json:"leg"`
-	Swim     Measurement  `json:"swim"`
-	Exchange *Measurement `json:"exchange,omitempty"`
+	Lane     string             `json:"lane"`
+	Leg      int                `json:"leg"`
+	Swim     Measurement        `json:"swim"`
+	Exchange *Measurement       `json:"exchange,omitempty"`
+	Disputed bool               `json:"disputed,omitempty"`
+	Dispute  *exchange.Dispute  `json:"dispute,omitempty"`
+	Disputes []exchange.Dispute `json:"disputes,omitempty"`
 }
 
 type Review struct {
@@ -51,7 +54,46 @@ func Assemble(replay exchange.Replay) Review {
 		}
 		result.Splits = append(result.Splits, split)
 	}
+	annotateDisputes(&result)
 	return result
+}
+
+// annotateDisputes marks every split measurement that uses a disputed
+// endpoint. A disputed handoff departure annotates both the exchange that
+// ends at it and the next leg's swim that starts from it.
+func annotateDisputes(result *Review) {
+	bySignal := make(map[string][]exchange.Dispute)
+	for _, b := range result.Replay.Boundaries {
+		for _, d := range b.Disputes {
+			bySignal[d.Signal] = append(bySignal[d.Signal], d)
+		}
+	}
+	if len(bySignal) == 0 {
+		return
+	}
+	for i := range result.Splits {
+		split := &result.Splits[i]
+		endpoints := []string{split.Swim.From.Signal, split.Swim.To.Signal}
+		if split.Exchange != nil {
+			endpoints = append(endpoints, split.Exchange.From.Signal, split.Exchange.To.Signal)
+		}
+		seen := make(map[string]bool)
+		for _, id := range endpoints {
+			for _, d := range bySignal[id] {
+				key := d.Code + "|" + d.Signal + "|" + strconv.Itoa(d.Leg) + "|" + d.Where
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+				split.Disputes = append(split.Disputes, d)
+			}
+		}
+		if len(split.Disputes) > 0 {
+			split.Disputed = true
+			first := split.Disputes[0]
+			split.Dispute = &first
+		}
+	}
 }
 
 func difference(times map[string]*domain.Bounds, from, to exchange.Pick, signed bool) Measurement {

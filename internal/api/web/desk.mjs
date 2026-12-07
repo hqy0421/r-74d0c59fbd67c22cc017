@@ -1,5 +1,6 @@
 import {CalibrationView} from "./calibration.mjs";
 import {FindingsView} from "./findings.mjs";
+import {LinksView} from "./links.mjs";
 import {ObservationsView} from "./observations.mjs";
 import {writeOverview} from "./overview.mjs";
 import {renderTimeline} from "./timeline.mjs";
@@ -18,6 +19,9 @@ const calibration = new CalibrationView(byID("source-id"), byID("calibration-inf
 const observations = new ObservationsView(
   byID("observations-filter"), byID("observation-table"), byID("observation-total"),
   byID("observation-pager"), byID("observation-details"), byID("readings-export"),
+);
+const links = new LinksView(
+  byID("links-info"), byID("dispute-list"), byID("chains-export"), byID("disputes-export"),
 );
 let snapshot;
 let request;
@@ -101,9 +105,10 @@ function render(result) {
   writeOverview({summary: byID("summary"), lanes: byID("lanes"), splits: byID("splits")}, result, id => {
     jump("observations");
     observations.choose(id);
-  });
+  }, () => jump("links"));
   draw();
   calibration.load(brief);
+  links.load(result);
   observations.load(result, changed);
   findings.load(result, changed);
 }

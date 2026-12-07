@@ -1,0 +1,178 @@
+{
+  "id": "chain-flash",
+  "sources": [
+    {
+      "id": "deck",
+      "kind": "timer",
+      "raw_radius": 0
+    },
+    {
+      "id": "pad",
+      "kind": "pad",
+      "raw_radius": 0
+    },
+    {
+      "id": "near",
+      "kind": "video",
+      "raw_radius": 1
+    },
+    {
+      "id": "far",
+      "kind": "video",
+      "raw_radius": 1
+    }
+  ],
+  "lanes": [
+    {
+      "id": "L1",
+      "windows": [
+        {
+          "from_ms": 12000,
+          "to_ms": 16000
+        },
+        {
+          "from_ms": 56000,
+          "to_ms": 62000
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "windows": [
+        {
+          "from_ms": 29000,
+          "to_ms": 32000
+        },
+        {
+          "from_ms": 59000,
+          "to_ms": 63000
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "id": "pad-a",
+      "source": "pad",
+      "raw": 0,
+      "reference": {
+        "lo_ms": 0,
+        "hi_ms": 0
+      }
+    },
+    {
+      "id": "pad-b",
+      "source": "pad",
+      "raw": 70000,
+      "reference": {
+        "lo_ms": 70000,
+        "hi_ms": 70000
+      }
+    },
+    {
+      "id": "near-flash",
+      "source": "near",
+      "raw": 0,
+      "reference": {
+        "lo_ms": 0,
+        "hi_ms": 0
+      }
+    },
+    {
+      "id": "near-span",
+      "source": "near",
+      "raw": 4000,
+      "reference": {
+        "lo_ms": 80000,
+        "hi_ms": 80000
+      }
+    },
+    {
+      "id": "far-direct-a",
+      "source": "far",
+      "raw": 300,
+      "reference": {
+        "lo_ms": 9000,
+        "hi_ms": 9000
+      }
+    },
+    {
+      "id": "far-direct-b",
+      "source": "far",
+      "raw": 2700,
+      "reference": {
+        "lo_ms": 33000,
+        "hi_ms": 33000
+      }
+    }
+  ],
+  "chains": [
+    {
+      "id": "chain-near",
+      "far_source": "far",
+      "near_source": "near",
+      "marks": [
+        {
+          "id": "overlap-1",
+          "far_raw": 500,
+          "near_raw": 200
+        },
+        {
+          "id": "overlap-2",
+          "far_raw": 2500,
+          "near_raw": 1200
+        }
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "id": "horn",
+      "source": "deck",
+      "kind": "start",
+      "raw": 0
+    },
+    {
+      "id": "l1-touch1",
+      "source": "pad",
+      "lane": "L1",
+      "kind": "touch",
+      "raw": 14000
+    },
+    {
+      "id": "l1-far-leave",
+      "source": "far",
+      "lane": "L1",
+      "kind": "leave",
+      "raw": 1520
+    },
+    {
+      "id": "l1-touch2",
+      "source": "pad",
+      "lane": "L1",
+      "kind": "touch",
+      "raw": 58000
+    },
+    {
+      "id": "l2-touch1",
+      "source": "pad",
+      "lane": "L2",
+      "kind": "touch",
+      "raw": 30000
+    },
+    {
+      "id": "l2-near-leave",
+      "source": "near",
+      "lane": "L2",
+      "kind": "leave",
+      "raw": 1510
+    },
+    {
+      "id": "l2-touch2",
+      "source": "pad",
+      "lane": "L2",
+      "kind": "touch",
+      "raw": 61000
+    }
+  ]
+}

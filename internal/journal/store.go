@@ -39,6 +39,7 @@ func (s *Store) Create(t domain.Trial) (domain.Trial, error) {
 	if t.Revision != 0 {
 		return domain.Trial{}, fmt.Errorf("%w: revision is assigned by the server", domain.ErrInvalid)
 	}
+	t.NormalizeChains()
 	if err := t.Validate(); err != nil {
 		return domain.Trial{}, err
 	}
@@ -71,6 +72,13 @@ func (s *Store) AppendSignals(id string, rev uint64, signals []domain.Signal) (d
 func (s *Store) SetMarks(id string, rev uint64, marks []domain.Mark) (domain.Trial, error) {
 	return s.update(id, rev, func(t *domain.Trial) {
 		t.Marks = marks
+	})
+}
+
+func (s *Store) SetChains(id string, rev uint64, chains []domain.Chain) (domain.Trial, error) {
+	return s.update(id, rev, func(t *domain.Trial) {
+		t.Chains = chains
+		t.NormalizeChains()
 	})
 }
 
@@ -118,6 +126,7 @@ func (s *Store) read(id string) (domain.Trial, error) {
 	if t.ID != id || t.Revision == 0 {
 		return domain.Trial{}, errors.New("stored trial identity is inconsistent")
 	}
+	t.NormalizeChains()
 	if err := t.Validate(); err != nil {
 		return domain.Trial{}, fmt.Errorf("invalid stored trial: %v", err)
 	}

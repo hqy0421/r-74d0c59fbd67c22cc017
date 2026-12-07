@@ -95,6 +95,7 @@ export function labelStatus(status) {
     order_uncertain: "Order uncertain",
     outside_calibration: "Outside calibration",
     reference: "Reference clock",
+    time_sync_dispute: "Time-sync dispute",
     uncalibrated: "Missing marks",
     unresolved: "Unresolved",
   })[status] || status;

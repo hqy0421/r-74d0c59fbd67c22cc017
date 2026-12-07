@@ -70,7 +70,8 @@ func (s server) workshop(w http.ResponseWriter, r *http.Request) {
 
 func (s server) workshopCSV(w http.ResponseWriter, r *http.Request) {
 	sheet := r.PathValue("sheet")
-	if sheet != "calibration.csv" && sheet != "lanes.csv" && sheet != "readings.csv" {
+	if sheet != "calibration.csv" && sheet != "lanes.csv" && sheet != "readings.csv" &&
+		sheet != "chains.csv" && sheet != "disputes.csv" {
 		http.NotFound(w, r)
 		return
 	}
@@ -101,6 +102,10 @@ func (s server) workshopCSV(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		err = report.WriteReadingsCSV(&buf, data.Review.Replay, filter)
+	case "chains.csv":
+		err = report.WriteChainsCSV(&buf, data.Brief.Trial, data.Brief.Revision, data.Brief.Chains)
+	case "disputes.csv":
+		err = report.WriteDisputesCSV(&buf, data.Review)
 	}
 	if err != nil {
 		fail(w, err)
